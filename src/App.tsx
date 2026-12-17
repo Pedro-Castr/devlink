@@ -5,8 +5,6 @@ import { Admin } from './pages/admin'
 import { Login } from './pages/login'
 import { Networks } from './pages/networks'
 
-import './App.css'
-
 const router = createBrowserRouter([
   {
     path: '/',
