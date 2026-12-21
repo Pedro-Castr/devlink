@@ -1,18 +1,30 @@
-import { Link } from 'react-router-dom'
-import { Input } from '../../components/input'
+import { Link, useNavigate } from 'react-router-dom'
 import { useState, type SubmitEvent } from 'react'
+import { signInWithEmailAndPassword } from 'firebase/auth'
+
+import { Input } from '../../components/input'
+import { auth } from '../../services/firebaseConnection'
 
 export function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const navigate = useNavigate()
 
   function handleSubmit(e: SubmitEvent) {
     e.preventDefault()
 
-    console.log({
-      email: email,
-      senha: password,
-    })
+    if (email === '' || password === '') {
+      alert('Preencha todos os campos!')
+      return
+    }
+
+    signInWithEmailAndPassword(auth, email, password)
+      .then(() => {
+        navigate(`/admin`, { replace: true })
+      })
+      .catch((error) => {
+        console.log(`Erro ao fazer o login: ${error}`)
+      })
   }
 
   return (
