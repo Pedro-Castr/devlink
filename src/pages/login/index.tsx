@@ -58,7 +58,8 @@ export function Login() {
 
         <button
           type="submit"
-          className="h-9 bg-blue-600 rounded-md border-0 text-lg font-medium text-white"
+          className="h-9 bg-blue-600 rounded-md border-0 text-lg font-medium text-white
+                    transition-transform hover:scale-101 cursor-pointer"
         >
           Acessar
         </button>
