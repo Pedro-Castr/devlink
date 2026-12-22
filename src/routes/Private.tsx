@@ -14,8 +14,7 @@ export function Private({ children }: PrivateProps) {
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
-      if (user) setSigned(true)
-
+      setSigned(user ? true : false)
       setLoading(false)
     })
 
