@@ -1,6 +1,6 @@
-import type { InputHTMLAttributes } from 'react'
+import type { InputHTMLAttributes } from 'react';
 
-type InputProps = InputHTMLAttributes<HTMLInputElement>
+type InputProps = InputHTMLAttributes<HTMLInputElement>;
 
 export function Input(props: InputProps) {
   return (
@@ -8,5 +8,5 @@ export function Input(props: InputProps) {
       className="border-0 h-9 rounded-md outline-none px-2 mb-3 bg-gray-50"
       {...props}
     />
-  )
+  );
 }

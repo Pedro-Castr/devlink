@@ -1,5 +1,5 @@
-import { FaFacebook, FaInstagram, FaYoutube } from 'react-icons/fa'
-import { Social } from '../../components/social'
+import { FaFacebook, FaInstagram, FaYoutube } from 'react-icons/fa';
+import { Social } from '../../components/social';
 
 export function Home() {
   return (
@@ -35,5 +35,5 @@ export function Home() {
         </footer>
       </main>
     </div>
-  )
+  );
 }

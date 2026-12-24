@@ -1,36 +1,35 @@
-import { type ReactNode, useState, useEffect } from 'react'
-import { Navigate } from 'react-router-dom'
-import { onAuthStateChanged } from 'firebase/auth'
+import { type ReactNode, useState, useEffect } from 'react';
+import { Navigate } from 'react-router-dom';
+import { onAuthStateChanged } from 'firebase/auth';
 
-import { auth } from '../services/firebaseConnection'
+import { auth } from '../services/firebaseConnection';
 
 interface PrivateProps {
-  children: ReactNode
+  children: ReactNode;
 }
 
 export function Private({ children }: PrivateProps) {
-  const [loading, setLoading] = useState(true)
-  const [signed, setSigned] = useState(false)
+  const [loading, setLoading] = useState(true);
+  const [signed, setSigned] = useState(false);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
-      if (user) setSigned(true)
-
-      setLoading(false)
-    })
+      setSigned(user ? true : false);
+      setLoading(false);
+    });
 
     return () => {
-      unsub()
-    }
-  }, [])
+      unsub();
+    };
+  }, []);
 
   if (loading) {
-    return <></>
+    return <></>;
   }
 
   if (!signed) {
-    return <Navigate to="/login" />
+    return <Navigate to="/login" />;
   }
 
-  return children
+  return children;
 }
