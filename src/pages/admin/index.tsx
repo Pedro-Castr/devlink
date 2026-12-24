@@ -1,5 +1,5 @@
-import { useEffect, useState, type SubmitEvent } from 'react'
-import { FiTrash } from 'react-icons/fi'
+import { useEffect, useState, type SubmitEvent } from 'react';
+import { FiTrash } from 'react-icons/fi';
 import {
   addDoc,
   collection,
@@ -8,34 +8,34 @@ import {
   orderBy,
   doc,
   deleteDoc,
-} from 'firebase/firestore'
+} from 'firebase/firestore';
 
-import { db } from '../../services/firebaseConnection'
-import { Header } from '../../components/header'
-import { Input } from '../../components/input'
+import { db } from '../../services/firebaseConnection';
+import { Header } from '../../components/header';
+import { Input } from '../../components/input';
 
 interface LinkProps {
-  id: string
-  name: string
-  url: string
-  background: string
-  color: string
+  id: string;
+  name: string;
+  url: string;
+  background: string;
+  color: string;
 }
 
 export function Admin() {
-  const [nameInput, setNameInput] = useState('')
-  const [urlInput, setUrlInput] = useState('')
-  const [textColorInput, setTextColorInput] = useState('#f1f1f1')
-  const [backgroundColorInput, setBackgroundColorInput] = useState('#121212')
+  const [nameInput, setNameInput] = useState('');
+  const [urlInput, setUrlInput] = useState('');
+  const [textColorInput, setTextColorInput] = useState('#f1f1f1');
+  const [backgroundColorInput, setBackgroundColorInput] = useState('#121212');
 
-  const [links, setLinks] = useState<LinkProps[]>([])
+  const [links, setLinks] = useState<LinkProps[]>([]);
 
   useEffect(() => {
-    const linksRef = collection(db, 'links')
-    const queryRef = query(linksRef, orderBy('created_at', 'asc'))
+    const linksRef = collection(db, 'links');
+    const queryRef = query(linksRef, orderBy('created_at', 'asc'));
 
     const unsub = onSnapshot(queryRef, (snapshot) => {
-      const lista = [] as LinkProps[]
+      const lista = [] as LinkProps[];
 
       snapshot.forEach((doc) => {
         lista.push({
@@ -44,23 +44,23 @@ export function Admin() {
           url: doc.data().url,
           background: doc.data().background,
           color: doc.data().color,
-        })
-      })
+        });
+      });
 
-      setLinks(lista)
-    })
+      setLinks(lista);
+    });
 
     return () => {
-      unsub()
-    }
-  }, [])
+      unsub();
+    };
+  }, []);
 
   function handleRegister(e: SubmitEvent) {
-    e.preventDefault()
+    e.preventDefault();
 
     if (nameInput === '' || urlInput === '') {
-      alert('Preencha todos os campos para realizar o cadastro!')
-      return
+      alert('Preencha todos os campos para realizar o cadastro!');
+      return;
     }
 
     addDoc(collection(db, 'links'), {
@@ -71,19 +71,19 @@ export function Admin() {
       created_at: new Date(),
     })
       .then(() => {
-        setNameInput('')
-        setUrlInput('')
-        setTextColorInput('#f1f1f1')
-        setBackgroundColorInput('#121212')
+        setNameInput('');
+        setUrlInput('');
+        setTextColorInput('#f1f1f1');
+        setBackgroundColorInput('#121212');
       })
       .catch((error) => {
-        console.log(`Erro ao realizar o cadastro: ${error}`)
-      })
+        console.log(`Erro ao realizar o cadastro: ${error}`);
+      });
   }
 
   async function handleDeleteLink(id: string) {
-    const docRef = doc(db, 'links', id)
-    await deleteDoc(docRef)
+    const docRef = doc(db, 'links', id);
+    await deleteDoc(docRef);
   }
 
   return (
@@ -181,5 +181,5 @@ export function Admin() {
         </article>
       ))}
     </div>
-  )
+  );
 }
