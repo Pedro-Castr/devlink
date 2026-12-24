@@ -1,8 +1,26 @@
-import { useState } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { FiTrash } from 'react-icons/fi'
+import {
+  addDoc,
+  collection,
+  onSnapshot,
+  query,
+  orderBy,
+  doc,
+  deleteDoc,
+} from 'firebase/firestore'
 
+import { db } from '../../services/firebaseConnection'
 import { Header } from '../../components/header'
 import { Input } from '../../components/input'
+
+interface LinkProps {
+  id: string
+  name: string
+  url: string
+  background: string
+  color: string
+}
 
 export function Admin() {
   const [nameInput, setNameInput] = useState('')
@@ -10,11 +28,72 @@ export function Admin() {
   const [textColorInput, setTextColorInput] = useState('#f1f1f1')
   const [backgroundColorInput, setBackgroundColorInput] = useState('#121212')
 
+  const [links, setLinks] = useState<LinkProps[]>([])
+
+  useEffect(() => {
+    const linksRef = collection(db, 'links')
+    const queryRef = query(linksRef, orderBy('created_at', 'asc'))
+
+    const unsub = onSnapshot(queryRef, (snapshot) => {
+      const lista = [] as LinkProps[]
+
+      snapshot.forEach((doc) => {
+        lista.push({
+          id: doc.id,
+          name: doc.data().name,
+          url: doc.data().url,
+          background: doc.data().background,
+          color: doc.data().color,
+        })
+      })
+
+      setLinks(lista)
+    })
+
+    return () => {
+      unsub()
+    }
+  }, [])
+
+  function handleRegister(e: SubmitEvent) {
+    e.preventDefault()
+
+    if (nameInput === '' || urlInput === '') {
+      alert('Preencha todos os campos para realizar o cadastro!')
+      return
+    }
+
+    addDoc(collection(db, 'links'), {
+      name: nameInput,
+      url: urlInput,
+      background: backgroundColorInput,
+      color: textColorInput,
+      created_at: new Date(),
+    })
+      .then(() => {
+        setNameInput('')
+        setUrlInput('')
+        setTextColorInput('#f1f1f1')
+        setBackgroundColorInput('#121212')
+      })
+      .catch((error) => {
+        console.log(`Erro ao realizar o cadastro: ${error}`)
+      })
+  }
+
+  async function handleDeleteLink(id: string) {
+    const docRef = doc(db, 'links', id)
+    await deleteDoc(docRef)
+  }
+
   return (
     <div className="flex items-center flex-col min-h-screen pb-7 px-2">
       <Header />
 
-      <form className="flex flex-col mt-8 mb-3 w-full max-w-xl">
+      <form
+        className="flex flex-col mt-8 mb-3 w-full max-w-xl"
+        onSubmit={handleRegister}
+      >
         <label className="text-white font-medium mt-2 mb-2">Nome do Link</label>
         <Input
           type="text"
@@ -84,17 +163,23 @@ export function Admin() {
 
       <h2 className="font-bold text-white mb-4 text-2xl">Meus Links</h2>
 
-      <article
-        className="flex items-center justify-between w-11/12 max-w-xl rounded-md py-3 px-2 mb-2 select-none"
-        style={{ backgroundColor: '#2563eb', color: '#fff' }}
-      >
-        <p>Canal do Youtube</p>
-        <div>
-          <button className="p-1 cursor-pointer">
-            <FiTrash size={24} color="#fff" />
-          </button>
-        </div>
-      </article>
+      {links.map((link) => (
+        <article
+          key={link.id}
+          className="flex items-center justify-between w-11/12 max-w-xl rounded-md py-3 px-2 mb-2 select-none"
+          style={{ backgroundColor: link.background, color: link.color }}
+        >
+          <p>{link.name}</p>
+          <div>
+            <button
+              className="p-1 cursor-pointer"
+              onClick={() => handleDeleteLink(link.id)}
+            >
+              <FiTrash size={24} color="#fff" />
+            </button>
+          </div>
+        </article>
+      ))}
     </div>
   )
 }
