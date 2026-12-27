@@ -1,73 +1,84 @@
-# React + TypeScript + Vite
+# DevLink
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Agregador de links pessoal, no estilo do Linktree: uma página pública com os seus links e redes sociais, e uma área restrita para gerenciar esse conteúdo.
 
-Currently, two official plugins are available:
+Projeto de estudos desenvolvido durante as aulas do curso [Sujeito Programador](https://sujeitoprogramador.com).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Funcionalidades
 
-## React Compiler
+- Página pública com a lista de links e ícones do YouTube, Facebook e Instagram
+- Login com email e senha
+- Cadastro de links com nome, URL, cor de fundo, cor do texto e pré-visualização
+- Listagem em tempo real e exclusão de links
+- Cadastro das URLs das redes sociais
+- Rotas protegidas para a área administrativa
+- Página 404
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tecnologias
 
-## Expanding the ESLint configuration
+- [React 19](https://react.dev) e [TypeScript](https://www.typescriptlang.org)
+- [Vite](https://vite.dev)
+- [Tailwind CSS 4](https://tailwindcss.com) e [React Icons](https://react-icons.github.io/react-icons/)
+- [React Router 6](https://reactrouter.com)
+- [Firebase](https://firebase.google.com) (Authentication e Firestore)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Rotas
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+| Rota            | Descrição                | Acesso    |
+| --------------- | ------------------------ | --------- |
+| `/`             | Página pública com links | Público   |
+| `/login`        | Login                    | Público   |
+| `/admin`        | Gerenciamento dos links  | Protegido |
+| `/admin/social` | Gerenciamento das redes  | Protegido |
+| `*`             | Página não encontrada    | Público   |
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Como executar
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+É preciso ter o Node.js na versão LTS indicada no `.nvmrc` (Krypton, 24).
+
+```bash
+git clone https://github.com/Pedro-Castr/devlink.git
+cd devlink
+nvm use
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+A aplicação fica disponível em `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x';
-import reactDom from 'eslint-plugin-react-dom';
+### Configuração do Firebase
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
+Para usar o seu próprio banco de dados:
+
+1. Crie um projeto no [console do Firebase](https://console.firebase.google.com).
+2. Em **Authentication**, ative o provedor de email e senha e crie um usuário. A aplicação não tem tela de cadastro.
+3. Crie um banco **Firestore**.
+4. Substitua o `firebaseConfig` em `src/services/firebaseConnection.ts` pelas credenciais do seu projeto.
+5. Configure as regras do Firestore para permitir leitura pública e escrita apenas pelo seu usuário.
+
+### Estrutura dos dados
+
+| Caminho       | Campos                                             |
+| ------------- | -------------------------------------------------- |
+| `links/{id}`  | `name`, `url`, `background`, `color`, `created_at` |
+| `social/link` | `facebook`, `instagram`, `youtube`                 |
+
+## Scripts
+
+| Comando                | O que faz                                |
+| ---------------------- | ---------------------------------------- |
+| `npm run dev`          | Inicia o servidor de desenvolvimento     |
+| `npm run build`        | Verifica os tipos e gera o build         |
+| `npm run preview`      | Serve o build localmente                 |
+| `npm run lint`         | Executa o ESLint                         |
+| `npm run format`       | Formata o código com o Prettier          |
+| `npm run format:check` | Verifica a formatação                    |
+| `npm run commit`       | Cria um commit assistido pelo Commitizen |
+
+## Padrões
+
+Os commits seguem o [Conventional Commits](https://www.conventionalcommits.org/pt-br), validados pelo commitlint. Antes de cada commit, o Husky executa o lint-staged com Prettier e ESLint.
+
+## Deploy
+
+O arquivo `vercel.json` redireciona todas as rotas para a raiz, para que o React Router funcione na Vercel.
