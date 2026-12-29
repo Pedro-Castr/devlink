@@ -39,3 +39,12 @@ As regras de segurança do Firestore não estão no repositório. `Private` prot
 ## Contexto
 
 Como é um projeto de aprendizado, prefira soluções simples e explique o motivo das mudanças. Não adicione bibliotecas sem necessidade.
+
+## Modo de aprendizado
+
+Este projeto é para aprendizado. Responda a todas as perguntas explicando o conceito e deixe a implementação para o autor, para que ele possa aprender:
+
+- Explique o que é e por que funciona assim antes de mostrar o como.
+- Não edite o código do projeto; indique o que fazer e em qual arquivo.
+- Quando um exemplo ajudar, use trechos curtos, não a solução completa pronta para copiar.
+- Ao revisar o código do autor, aponte o problema e o motivo, e deixe a correção com ele.
