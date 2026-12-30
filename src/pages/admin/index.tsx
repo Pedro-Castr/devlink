@@ -8,9 +8,10 @@ import {
   orderBy,
   doc,
   deleteDoc,
+  where,
 } from 'firebase/firestore';
 
-import { db } from '../../services/firebaseConnection';
+import { auth, db } from '../../services/firebaseConnection';
 import { Header } from '../../components/header';
 import { Input } from '../../components/input';
 
@@ -20,6 +21,7 @@ interface LinkProps {
   url: string;
   background: string;
   color: string;
+  uid: string;
 }
 
 export function Admin() {
@@ -31,8 +33,11 @@ export function Admin() {
   const [links, setLinks] = useState<LinkProps[]>([]);
 
   useEffect(() => {
+    if (!auth.currentUser) return;
+
     const linksRef = collection(db, 'links');
-    const queryRef = query(linksRef, orderBy('created_at', 'asc'));
+    const whereRef = where('uid', '==', auth.currentUser.uid);
+    const queryRef = query(linksRef, whereRef, orderBy('created_at', 'asc'));
 
     const unsub = onSnapshot(queryRef, (snapshot) => {
       const lista = [] as LinkProps[];
@@ -44,6 +49,7 @@ export function Admin() {
           url: doc.data().url,
           background: doc.data().background,
           color: doc.data().color,
+          uid: doc.data().uid,
         });
       });
 
@@ -69,6 +75,7 @@ export function Admin() {
       background: backgroundColorInput,
       color: textColorInput,
       created_at: new Date(),
+      uid: auth.currentUser?.uid,
     })
       .then(() => {
         setNameInput('');

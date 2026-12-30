@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { FaFacebook, FaInstagram, FaYoutube } from 'react-icons/fa';
 import {
   doc,
@@ -16,6 +16,7 @@ import { db } from '../../services/firebaseConnection';
 import { Social } from '../../components/social';
 
 interface UsuarioProps {
+  id: string;
   nome: string;
   username: string;
 }
@@ -43,22 +44,39 @@ export function Perfil() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    async function loadUsuario() {
+      const userRef = collection(db, 'users');
+      const whereRef = where('username', '==', username);
+      const queryRef = query(userRef, whereRef, limit(1));
+
+      const snapshot = await getDocs(queryRef);
+      if (snapshot.empty) {
+        navigate('*');
+        return;
+      }
+
+      const usuario = {
+        id: snapshot.docs[0].id,
+        nome: snapshot.docs[0].data().nome,
+        username: snapshot.docs[0].data().username,
+      } as UsuarioProps;
+
+      setUsuario(usuario);
+    }
+
+    loadUsuario();
+  }, [navigate, username]);
+
+  useEffect(() => {
     function loadLinks() {
-      const q = query(
-        collection(db, 'users'),
-        where('username', '==', username),
-        limit(1),
-      );
-      getDocs(q).then((snapshot) => {
-        if (snapshot.empty) {
-          navigate('*');
-        } else {
-          setUsuario(snapshot.docs[0].data() as UsuarioProps);
-        }
-      });
+      if (!usuario) return;
 
       const linkRef = collection(db, 'links');
-      const queryRef = query(linkRef, orderBy('created_at', 'asc'));
+      const queryRef = query(
+        linkRef,
+        orderBy('created_at', 'asc'),
+        where('uid', '==', usuario.id),
+      );
 
       getDocs(queryRef).then((snapshot) => {
         const lista = [] as LinkProps[];
@@ -78,7 +96,7 @@ export function Perfil() {
     }
 
     loadLinks();
-  }, [navigate, username]);
+  }, [usuario]);
 
   useEffect(() => {
     function loadSocialLinks() {
@@ -100,13 +118,6 @@ export function Perfil() {
 
   return (
     <div className="flex flex-col w-full py-4 items-center justify-center">
-      <Link
-        to="/register"
-        className="absolute top-4 right-4 px-4 py-2 bg-blue-600 rounded-md text-sm md:text-base font-small text-white transition-transform hover:scale-101"
-      >
-        Crie o seu Devlink
-      </Link>
-
       <h1 className="md:text-4xl text-3xl font-bold text-white mt-20">
         {usuario?.nome}
       </h1>
