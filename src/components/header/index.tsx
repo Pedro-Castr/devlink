@@ -15,7 +15,6 @@ export function Header() {
         <div className="flex gap-4 font-medium">
           <Link to="/">Home</Link>
           <Link to="/admin">Meus Links</Link>
-          <Link to="/admin/social">Redes Sociais</Link>
         </div>
 
         <button onClick={handleLogout} className="cursor-pointer">
