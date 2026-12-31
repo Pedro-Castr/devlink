@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { FaFacebook, FaInstagram, FaYoutube } from 'react-icons/fa';
 import {
-  doc,
-  getDoc,
   getDocs,
   collection,
   orderBy,
@@ -13,7 +10,6 @@ import {
 } from 'firebase/firestore';
 
 import { db } from '../../services/firebaseConnection';
-import { Social } from '../../components/social';
 
 interface UsuarioProps {
   id: string;
@@ -29,16 +25,9 @@ interface LinkProps {
   color: string;
 }
 
-interface SocialLinkProps {
-  facebook: string;
-  instagram: string;
-  youtube: string;
-}
-
 export function Perfil() {
   const [usuario, setUsuario] = useState<UsuarioProps>();
   const [links, setLinks] = useState<LinkProps[]>();
-  const [socialLinks, setSocialLinks] = useState<SocialLinkProps>();
 
   const { username } = useParams();
   const navigate = useNavigate();
@@ -98,24 +87,6 @@ export function Perfil() {
     loadLinks();
   }, [usuario]);
 
-  useEffect(() => {
-    function loadSocialLinks() {
-      const docRef = doc(db, 'social', 'link');
-
-      getDoc(docRef).then((snapshot) => {
-        if (snapshot.data() !== undefined) {
-          setSocialLinks({
-            facebook: snapshot.data()?.facebook,
-            instagram: snapshot.data()?.instagram,
-            youtube: snapshot.data()?.youtube,
-          });
-        }
-      });
-    }
-
-    loadSocialLinks();
-  }, []);
-
   return (
     <div className="flex flex-col w-full py-4 items-center justify-center">
       <h1 className="md:text-4xl text-3xl font-bold text-white mt-20">
@@ -136,22 +107,6 @@ export function Perfil() {
             </a>
           </section>
         ))}
-
-        {socialLinks && Object.keys(socialLinks).length > 0 && (
-          <footer className="flex justify-center gap-3 my-4">
-            <Social url={socialLinks.youtube}>
-              <FaYoutube size={35} color="#fff" />
-            </Social>
-
-            <Social url={socialLinks.facebook}>
-              <FaFacebook size={35} color="#fff" />
-            </Social>
-
-            <Social url={socialLinks.instagram}>
-              <FaInstagram size={35} color="#fff" />
-            </Social>
-          </footer>
-        )}
       </main>
     </div>
   );
