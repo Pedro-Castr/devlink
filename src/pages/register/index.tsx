@@ -27,11 +27,14 @@ export function Register() {
       return;
     }
 
-    const slug = username.trim().toLowerCase();
+    const usernameNormalizado = username.trim().toLowerCase();
     const reservados = ['admin', 'login', 'register'];
 
-    if (!/^[a-z0-9_-]{3,20}$/.test(slug) || reservados.includes(slug)) {
-      alert('Nickname inválido!');
+    if (
+      !/^[a-z0-9_-]{3,20}$/.test(usernameNormalizado) ||
+      reservados.includes(usernameNormalizado)
+    ) {
+      alert('Username inválido!');
       return;
     }
 
@@ -40,8 +43,8 @@ export function Register() {
         const uid = userCredential.user.uid;
 
         await setDoc(doc(db, 'users', uid), {
-          nome,
-          username,
+          nome: nome,
+          username: usernameNormalizado,
           created_at: new Date(),
         });
 
