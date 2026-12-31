@@ -1,7 +1,12 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useState, type SubmitEvent } from 'react';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
+import {
+  createUserWithEmailAndPassword,
+  deleteUser,
+  type User,
+} from 'firebase/auth';
+import { FirebaseError } from 'firebase/app';
+import { doc, runTransaction } from 'firebase/firestore';
 
 import { Input } from '../../components/input';
 import { auth, db } from '../../services/firebaseConnection';
@@ -14,10 +19,15 @@ export function Register() {
   const [otherPassword, setOtherPassword] = useState('');
   const navigate = useNavigate();
 
-  function handleSubmit(e: SubmitEvent) {
+  async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
 
-    if (email === '' || password === '' || otherPassword === '') {
+    if (
+      nome.trim() === '' ||
+      email === '' ||
+      password === '' ||
+      otherPassword === ''
+    ) {
       alert('Preencha todos os campos!');
       return;
     }
@@ -38,26 +48,54 @@ export function Register() {
       return;
     }
 
-    createUserWithEmailAndPassword(auth, email, password)
-      .then(async (userCredential) => {
-        const uid = userCredential.user.uid;
+    let contaCriada: User | undefined;
 
-        await setDoc(doc(db, 'users', uid), {
-          nome: nome,
+    try {
+      const { user } = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
+      contaCriada = user;
+
+      await runTransaction(db, async (transaction) => {
+        const userRef = doc(db, 'users', usernameNormalizado);
+
+        const snapshot = await transaction.get(userRef);
+        if (snapshot.exists()) {
+          throw new Error('username-em-uso');
+        }
+
+        transaction.set(userRef, {
+          uid: user.uid,
+          nome: nome.trim(),
           username: usernameNormalizado,
           created_at: new Date(),
         });
-
-        navigate(`/admin`, { replace: true });
-      })
-      .catch((error) => {
-        if (error.code == 'auth/email-already-in-use') {
-          alert('Esse email já está sendo utilizado!');
-        }
-        if (error.code == 'auth/weak-password') {
-          alert('A senha precisa ter pelo menos 6 caracteres!');
-        }
       });
+
+      navigate(`/admin`, { replace: true });
+    } catch (error) {
+      console.log(`Erro ao realizar o cadastro: ${error}`);
+
+      if (contaCriada) {
+        await deleteUser(contaCriada).catch((deleteError) => {
+          console.log(`Erro ao desfazer o cadastro: ${deleteError}`);
+        });
+      }
+
+      const code = error instanceof FirebaseError ? error.code : '';
+
+      if (error instanceof Error && error.message === 'username-em-uso') {
+        alert('O username informado já existe!');
+      } else if (code === 'auth/email-already-in-use') {
+        alert('Esse email já está sendo utilizado!');
+      } else if (code === 'auth/weak-password') {
+        alert('A senha precisa ter pelo menos 6 caracteres!');
+      } else {
+        alert('Não foi possível criar a conta. Tente novamente.');
+      }
+    }
   }
 
   return (

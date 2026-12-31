@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  doc,
+  getDoc,
   getDocs,
   collection,
   orderBy,
   query,
   where,
-  limit,
 } from 'firebase/firestore';
 
 import { db } from '../../services/firebaseConnection';
 
 interface UsuarioProps {
-  id: string;
+  uid: string;
   nome: string;
   username: string;
 }
@@ -34,20 +35,23 @@ export function Perfil() {
 
   useEffect(() => {
     async function loadUsuario() {
-      const userRef = collection(db, 'users');
-      const whereRef = where('username', '==', username);
-      const queryRef = query(userRef, whereRef, limit(1));
+      const nomeDocumento = username?.toLowerCase();
 
-      const snapshot = await getDocs(queryRef);
-      if (snapshot.empty) {
+      if (!nomeDocumento || nomeDocumento.includes('/')) {
+        navigate('*');
+        return;
+      }
+
+      const snapshot = await getDoc(doc(db, 'users', nomeDocumento));
+      if (!snapshot.exists()) {
         navigate('*');
         return;
       }
 
       const usuario = {
-        id: snapshot.docs[0].id,
-        nome: snapshot.docs[0].data().nome,
-        username: snapshot.docs[0].data().username,
+        uid: snapshot.data().uid,
+        nome: snapshot.data().nome,
+        username: snapshot.data().username,
       } as UsuarioProps;
 
       setUsuario(usuario);
@@ -64,7 +68,7 @@ export function Perfil() {
       const queryRef = query(
         linkRef,
         orderBy('created_at', 'asc'),
-        where('uid', '==', usuario.id),
+        where('uid', '==', usuario.uid),
       );
 
       getDocs(queryRef).then((snapshot) => {
